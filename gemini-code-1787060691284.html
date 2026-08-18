@@ -407,83 +407,156 @@
         </div>
     </div>
 
-    <script>
-        document.addEventListener('DOMContentLoaded', () => {
-            const landingScreen = document.getElementById('landingScreen');
-            const candleScreen = document.getElementById('candleScreen');
-            const selectionScreen = document.getElementById('selectionScreen');
+<script>
+document.addEventListener('DOMContentLoaded', () => {
 
-            document.getElementById('goCandleBtn').addEventListener('click', () => {
-                landingScreen.classList.remove('active');
-                candleScreen.classList.add('active');
-            });
+    // 화면 가져오기
+    const landingScreen = document.getElementById('landingScreen');
+    const candleScreen = document.getElementById('candleScreen');
+    const selectionScreen = document.getElementById('selectionScreen');
 
-            let isBlown = false;
-            document.getElementById('cakeContainer').addEventListener('click', () => {
-                if (!isBlown) {
-                    isBlown = true;
-                    document.getElementById('flame').style.display = 'none';
-                    const blowText = document.getElementById('blowText');
-                    blowText.textContent = '🎉 소원이 이루어질 거야! 🎉';
-                    blowText.style.color = 'var(--ppg-green)';
-                    if (typeof confetti === 'function') confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-                    document.getElementById('startBtn').style.display = 'block';
-                }
-            });
-
-            document.getElementById('startBtn').addEventListener('click', () => {
-                candleScreen.classList.remove('active');
-                selectionScreen.classList.add('active');
-            });
-
-            const giftCards = document.querySelectorAll('.gift-card');
-            const cupSubInput = document.getElementById('cupSubInput');
-            const customSubInput = document.getElementById('customSubInput');
-            let selectedGiftId = null;
-
-            giftCards.forEach(card => {
-                card.addEventListener('click', () => {
-                    giftCards.forEach(c => c.classList.remove('selected'));
-                    card.classList.add('selected');
-                    selectedGiftId = card.getAttribute('data-gift-id');
-
-                    cupSubInput.classList.toggle('active', selectedGiftId === 'cup');
-                    customSubInput.classList.toggle('active', selectedGiftId === 'custom');
-                });
-            });
-
-            document.getElementById('giftForm').addEventListener('submit', (e) => {
-    e.preventDefault();
-
-    if (!selectedGiftId) {
-        alert('선물을 하나 선택해줘!');
-        return;
-    }
-
-    const cupColors = document.getElementById('cupColors').value;
-    const customWish = document.getElementById('customWish').value;
-
-    const data = {
-        gift: selectedGiftId,
-        cupColors: cupColors,
-        customWish: customWish
-    };
-
-    const scriptURL = 'https://script.google.com/macros/s/AKfycbzW8ip4vrcz7UeGGQnss5W2Gm9yAD4N3jB3xi-jOdoK6ZEME7sCPTaMvmse9sMCzcjY2g/exec';
-
-    fetch(scriptURL, {
-        method: 'POST',
-        mode: 'no-cors',
-        headers: {
-            'Content-Type': 'application/json'
-        },
-        body: JSON.stringify(data)
-    })
-    .then(() => {
-        alert('🎉 선택 완료!!! 선물 접수했다!!! 🎁💖');
-    })
-    .catch((error) => {
-        console.error('Error!', error);
-        alert('앗!!! 전송 중 오류가 발생했어 ㅠㅠ');
+    // 1. 촛불 불러 가기
+    document.getElementById('goCandleBtn').addEventListener('click', () => {
+        landingScreen.classList.remove('active');
+        candleScreen.classList.add('active');
     });
+
+
+    // 2. 케이크 클릭 → 촛불 끄기
+    let isBlown = false;
+
+    document.getElementById('cakeContainer').addEventListener('click', () => {
+
+        if (isBlown) return;
+
+        isBlown = true;
+
+        document.getElementById('flame').style.display = 'none';
+
+        const blowText = document.getElementById('blowText');
+
+        blowText.textContent = '🎉 소원이 이루어질 거야! 🎉';
+
+        blowText.style.color = 'var(--ppg-green)';
+
+        // 폭죽 효과
+        if (typeof confetti === 'function') {
+            confetti({
+                particleCount: 100,
+                spread: 70,
+                origin: { y: 0.6 }
+            });
+        }
+
+        // 선물 고르기 버튼 보이기
+        document.getElementById('startBtn').style.display = 'block';
+
+    });
+
+
+    // 3. 선물 고르러 가기
+    document.getElementById('startBtn').addEventListener('click', () => {
+
+        candleScreen.classList.remove('active');
+
+        selectionScreen.classList.add('active');
+
+    });
+
+
+    // 4. 선물 선택
+    const giftCards = document.querySelectorAll('.gift-card');
+
+    const cupSubInput = document.getElementById('cupSubInput');
+
+    const customSubInput = document.getElementById('customSubInput');
+
+    let selectedGiftId = null;
+
+
+    giftCards.forEach(card => {
+
+        card.addEventListener('click', () => {
+
+            giftCards.forEach(c => {
+                c.classList.remove('selected');
+            });
+
+            card.classList.add('selected');
+
+            selectedGiftId = card.getAttribute('data-gift-id');
+
+            cupSubInput.classList.toggle(
+                'active',
+                selectedGiftId === 'cup'
+            );
+
+            customSubInput.classList.toggle(
+                'active',
+                selectedGiftId === 'custom'
+            );
+
+        });
+
+    });
+
+
+    // 5. 선택 결과 구글 시트로 전송
+    document.getElementById('giftForm').addEventListener('submit', (e) => {
+
+        e.preventDefault();
+
+        if (!selectedGiftId) {
+            alert('선물을 하나 선택해줘!');
+            return;
+        }
+
+        const cupColors =
+            document.getElementById('cupColors').value;
+
+        const customWish =
+            document.getElementById('customWish').value;
+
+        const data = {
+            gift: selectedGiftId,
+            cupColors: cupColors,
+            customWish: customWish
+        };
+
+
+        const scriptURL =
+        'https://script.google.com/macros/s/AKfycbzW8ip4vrcz7UeGGQnss5W2Gm9yAD4N3jB3xi-jOdoK6ZEME7sCPTaMvmse9sMCzcjY2g/exec';
+
+
+        fetch(scriptURL, {
+
+            method: 'POST',
+
+            mode: 'no-cors',
+
+            headers: {
+                'Content-Type': 'text/plain'
+            },
+
+            body: JSON.stringify(data)
+
+        })
+
+        .then(() => {
+
+            alert('🎉 선택 완료!!! 선물 접수했다!!! 🎁💖');
+
+        })
+
+        .catch((error) => {
+
+            console.error(error);
+
+            alert('전송 중 오류가 발생했어 ㅠㅠ');
+
+        });
+
+    });
+
 });
+</script>
