@@ -453,19 +453,37 @@
             });
 
             document.getElementById('giftForm').addEventListener('submit', (e) => {
-                e.preventDefault();
-                if (!selectedGiftId) return alert('선물을 하나 선택해줘!');
-                let message = '선택 완료! 생일 축하해! 🎉';
-                if (selectedGiftId === 'cup') {
-                    const c = document.getElementById('cupColors').value;
-                    if (c) message += `\n(선택 색상: ${c})`;
-                } else if (selectedGiftId === 'custom') {
-                    const w = document.getElementById('customWish').value;
-                    if (w) message += `\n(원하는 선물: ${w})`;
-                }
-                alert(message);
-            });
-        });
-    </script>
-</body>
-</html>
+    e.preventDefault();
+
+    if (!selectedGiftId) {
+        alert('선물을 하나 선택해줘!');
+        return;
+    }
+
+    const cupColors = document.getElementById('cupColors').value;
+    const customWish = document.getElementById('customWish').value;
+
+    const data = {
+        gift: selectedGiftId,
+        cupColors: cupColors,
+        customWish: customWish
+    };
+
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbzW8ip4vrcz7UeGGQnss5W2Gm9yAD4N3jB3xi-jOdoK6ZEME7sCPTaMvmse9sMCzcjY2g/exec';
+
+    fetch(scriptURL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify(data)
+    })
+    .then(() => {
+        alert('🎉 선택 완료!!! 선물 접수했다!!! 🎁💖');
+    })
+    .catch((error) => {
+        console.error('Error!', error);
+        alert('앗!!! 전송 중 오류가 발생했어 ㅠㅠ');
+    });
+});
